@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#05060f">
+    <meta name="description" content="ᗡPay — Gestor personal de finanzas · Frosted glass at midnight">
+
+    <!-- Tipografías AuthKit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+    <link rel="stylesheet" href="css/style.css">
+    <title>ᗡPay — Financial Intelligence</title>
+</head>
+
+<body>
+    <!-- HEADER MINIMALISTA EDITORIAL (ESTILO XAI / LINEAR) -->
+    <header class="editorial-nav-bar">
+        <div class="nav-container">
+            <div class="nav-brand-group">
+                <a href="#dashboard" class="brand-monogram-pill" data-pantalla="dashboard">
+                    <span class="brand-char">ᗡ</span>
+                    <span class="brand-name-text">ᗡPay</span>
+                </a>
+            </div>
+
+            <!-- NAVEGACIÓN DESKTOP / TABLET -->
+            <nav class="desktop-nav-links" aria-label="Navegación principal">
+                <button type="button" class="nav-ghost-link activo" data-pantalla="dashboard">Dashboard</button>
+                <button type="button" class="nav-ghost-link" data-pantalla="historial">Historial</button>
+                <button type="button" class="nav-ghost-link" data-pantalla="estadisticas">Estadísticas</button>
+                <button type="button" class="nav-ghost-link" data-pantalla="perfil">Ajustes</button>
+            </nav>
+
+            <div class="nav-action-group">
+                <button id="btn-ocultar-saldo" type="button" class="btn-ghost-pill" title="Ocultar o mostrar cifras">
+                    <svg class="icon-eye-open" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="icon-eye-closed" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="display:none;"><path d="m9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                    <span class="btn-text">Ocultar</span>
+                </button>
+
+                <button type="button" id="btn-auth-header" class="btn-ghost-pill">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span id="label-auth-user" class="btn-text">Iniciar Sesión</span>
+                </button>
+
+                <button type="button" id="btn-desktop-agregar" class="btn-black-pill">
+                    <span>+ Movimiento</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- LIENZO PRINCIPAL -->
+    <main class="page-canvas">
+        <div class="content-container">
+
+            <!-- ================= DASHBOARD ================= -->
+            <section id="dashboard" class="view-panel">
+                <!-- HERO EDITORIAL CON TIPOGRAFÍA MONOLÍTICA -->
+                <div class="editorial-hero-header">
+                    <div class="hero-text-block">
+                        <span class="editorial-kicker">Resumen financiero consolidado</span>
+                        <h2 class="editorial-headline">Capital disponible</h2>
+                    </div>
+
+                    <div class="period-toggle-strip">
+                        <label for="periodo-dashboard" class="sr-only">Período</label>
+                        <select id="periodo-dashboard" class="editorial-select-pill">
+                            <option value="dia">Hoy</option>
+                            <option value="semana">Esta semana</option>
+                            <option value="mes" selected>Este mes</option>
+                            <option value="anio">Este año</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- HERO STAT NUMÉRICO MONOLÍTICO -->
+                <div class="hero-balance-slab">
+                    <div class="balance-meta-row">
+                        <span class="meta-label-mono">GTQ · QUETZALES</span>
+                        <div id="indicador-tendencia" class="editorial-tag-pill">
+                            <span id="cambio-saldo-periodo">Activo</span>
+                        </div>
+                    </div>
+                    <div class="balance-display-wrap">
+                        <h3 id="saldo-total" class="editorial-display-num">Q 0.00</h3>
+                    </div>
+                </div>
+
+                <!-- TARJETAS CREAM PLANAS (INGRESOS / GASTOS) -->
+                <div class="cream-cards-grid">
+                    <div class="flat-cream-card">
+                        <div class="card-interior-pad">
+                            <div class="card-top-mono">
+                                <span class="card-mono-tag">FLUJO ENTRANTE</span>
+                                <span class="traffic-dot dot-green"></span>
+                            </div>
+                            <span class="card-sub-label">Ingresos del período</span>
+                            <p id="total-ingresos" class="card-numeric-amount">Q 0.00</p>
+                        </div>
+                    </div>
+
+                    <div class="flat-cream-card">
+                        <div class="card-interior-pad">
+                            <div class="card-top-mono">
+                                <span class="card-mono-tag">FLUJO SALIENTE</span>
+                                <span class="traffic-dot dot-red"></span>
+                            </div>
+                            <span class="card-sub-label">Gastos del período</span>
+                            <p id="total-gastos" class="card-numeric-amount">Q 0.00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN MOVIMIENTOS RECIENTES (TABLA EDITORIAL LIMPIA) -->
+                <div class="editorial-section-block">
+                    <div class="block-header-line">
+                        <div>
+                            <h3 class="block-headline">Últimas transacciones</h3>
+                            <p class="block-subcopy">Registro cronológico de movimientos</p>
+                        </div>
+                        <button type="button" class="editorial-text-button" data-pantalla="historial">
+                            Ver historial completo →
+                        </button>
+                    </div>
+
+                    <div id="mensaje-sin-movimientos" class="cream-empty-slate">
+                        <p class="empty-lead">Sin transacciones registradas</p>
+                        <p class="empty-hint">Utiliza el botón <strong>+ Movimiento</strong> para añadir tu primer registro.</p>
+                    </div>
+
+                    <div id="movimientos-recientes" class="editorial-ledger-stack"></div>
+                </div>
+            </section>
+
+            <!-- ================= FORMULARIO NUEVO MOVIMIENTO ================= -->
+            <section id="formulario-movimiento" class="view-panel" hidden>
+                <div class="editorial-hero-header">
+                    <div class="hero-text-block">
+                        <span class="editorial-kicker">Transacción</span>
+                        <h2 class="editorial-headline">Registrar movimiento</h2>
+                    </div>
+                    <button type="button" id="btn-cancelar-movimiento" class="btn-ghost-pill">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                        <span>Regresar</span>
+                    </button>
+                </div>
+
+                <div class="flat-cream-card form-container-card">
+                    <form id="form-movimiento" class="editorial-form-body" novalidate>
+                        <!-- SEGMENTED PILL CONTROL -->
+                        <div class="pill-tab-switch">
+                            <label class="pill-tab-option">
+                                <input type="radio" name="tipo" value="gasto" checked>
+                                <span class="pill-tab-label">Gasto</span>
+                            </label>
+                            <label class="pill-tab-option">
+                                <input type="radio" name="tipo" value="ingreso">
+                                <span class="pill-tab-label">Ingreso</span>
+                            </label>
+                        </div>
+
+                        <!-- INPUT HERO AMOUNT -->
+                        <div class="editorial-amount-box">
+                            <span class="amount-currency-label">Q</span>
+                            <input type="number" id="monto" name="monto" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" required autofocus>
+                        </div>
+
+                        <!-- CATEGORÍAS (GRID VISUAL CON ICONOS SVG) -->
+                        <div class="editorial-form-group">
+                            <div class="group-label-row">
+                                <label class="editorial-field-label">Selecciona una categoría</label>
+                                <button type="button" id="btn-nueva-categoria" class="editorial-link-btn">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    <span>Nueva categoría</span>
+                                </button>
+                            </div>
+
+                            <div id="lista-categorias-movimiento" class="editorial-categories-strip"></div>
+                            <input type="hidden" id="categoria" name="categoria" required>
+                        </div>
+
+                        <!-- CONCEPTO / DESCRIPCIÓN -->
+                        <div class="editorial-form-group">
+                            <label for="descripcion" class="editorial-field-label">Concepto / Nota (opcional)</label>
+                            <input type="text" id="descripcion" name="descripcion" class="editorial-input" maxlength="100" placeholder="Ej. Almuerzo de equipo, Gasolina, Supermercado...">
+                        </div>
+
+                        <!-- FECHA Y MÉTODO DE PAGO -->
+                        <div class="editorial-two-col">
+                            <div class="editorial-form-group">
+                                <label for="fecha-movimiento" class="editorial-field-label">Fecha de operación</label>
+                                <input type="date" id="fecha-movimiento" name="fecha" class="editorial-input input-calendar-dark" required>
+                            </div>
+                            <div class="editorial-form-group">
+                                <label for="metodo-pago" class="editorial-field-label">Método de liquidación</label>
+                                <select id="metodo-pago" name="metodoPago" class="editorial-input select-careted" required>
+                                    <option value="debito" selected>Tarjeta de Débito</option>
+                                    <option value="credito">Tarjeta de Crédito</option>
+                                    <option value="efectivo">Efectivo</option>
+                                    <option value="transferencia">Transferencia Bancaria</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- SUBMIT -->
+                        <div class="form-action-footer">
+                            <button type="submit" class="btn-black-pill submit-full-pill">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Guardar movimiento</span>
+                            </button>
+                        </div>
+
+                        <p id="mensaje-formulario" class="form-feedback-status" role="status"></p>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ================= HISTORIAL ================= -->
+            <section id="historial" class="view-panel" hidden>
+                <div class="editorial-hero-header">
+                    <div class="hero-text-block">
+                        <span class="editorial-kicker">Auditoría contable</span>
+                        <h2 class="editorial-headline">Historial general</h2>
+                    </div>
+                    <button type="button" id="btn-abrir-filtros" class="btn-ghost-pill">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                        <span>Filtros avanzados</span>
+                    </button>
+                </div>
+
+                <!-- CONTROLES SEARCH + PILLS -->
+                <div class="history-filter-strip">
+                    <div class="search-field-wrapper">
+                        <input id="buscar-movimiento" type="search" class="editorial-search-input" placeholder="Buscar concepto o categoría...">
+                    </div>
+
+                    <div class="pill-segmented-tabs">
+                        <button type="button" class="tab-chip-pill" data-filtro-rapido="todos" aria-pressed="true">Todos</button>
+                        <button type="button" class="tab-chip-pill" data-filtro-rapido="gasto" aria-pressed="false">Gastos</button>
+                        <button type="button" class="tab-chip-pill" data-filtro-rapido="ingreso" aria-pressed="false">Ingresos</button>
+                    </div>
+                </div>
+
+                <!-- SELECT INTERNO DE COMPATIBILIDAD -->
+                <select id="filtro-tipo" hidden aria-hidden="true">
+                    <option value="todos">Todos</option>
+                    <option value="gasto">Gastos</option>
+                    <option value="ingreso">Ingresos</option>
+                </select>
+
+                <!-- LISTADO AGRUPADO -->
+                <div id="lista-historial" class="history-feed-group"></div>
+            </section>
+
+            <!-- ================= FILTROS DETALLADOS ================= -->
+            <section id="filtros-historial" class="view-panel" hidden>
+                <div class="editorial-hero-header">
+                    <div class="hero-text-block">
+                        <span class="editorial-kicker">Criterios de búsqueda</span>
+                        <h2 class="editorial-headline">Parámetros del filtro</h2>
+                    </div>
+                    <button type="button" id="btn-volver-historial" class="btn-ghost-pill">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                        <span>Volver al historial</span>
+                    </button>
+                </div>
+
+                <div class="flat-cream-card form-container-card">
+                    <div class="editorial-form-group">
+                        <label for="filtro-categoria" class="editorial-field-label">Categoría</label>
+                        <select id="filtro-categoria" class="editorial-input select-careted">
+                            <option value="todas">Todas las categorías</option>
+                        </select>
+                    </div>
+
+                    <div class="editorial-form-group">
+                        <label for="filtro-metodo-pago" class="editorial-field-label">Método de pago</label>
+                        <select id="filtro-metodo-pago" class="editorial-input select-careted">
+                            <option value="todos">Todos los métodos</option>
+                            <option value="efectivo">Efectivo</option>
+                            <option value="debito">Tarjeta de débito</option>
+                            <option value="credito">Tarjeta de crédito</option>
+                            <option value="transferencia">Transferencia</option>
+                        </select>
+                    </div>
+
+                    <div class="editorial-two-col">
+                        <div class="editorial-form-group">
+                            <label for="filtro-desde" class="editorial-field-label">Desde</label>
+                            <input type="date" id="filtro-desde" class="editorial-input input-calendar-dark">
+                        </div>
+                        <div class="editorial-form-group">
+                            <label for="filtro-hasta" class="editorial-field-label">Hasta</label>
+                            <input type="date" id="filtro-hasta" class="editorial-input input-calendar-dark">
+                        </div>
+                    </div>
+
+                    <div class="editorial-form-group">
+                        <label for="orden-movimientos" class="editorial-field-label">Criterio de ordenación</label>
+                        <select id="orden-movimientos" class="editorial-input select-careted">
+                            <option value="fecha-desc">Más recientes primero</option>
+                            <option value="fecha-asc">Más antiguos primero</option>
+                            <option value="monto-desc">Mayor cantidad</option>
+                            <option value="monto-asc">Menor cantidad</option>
+                        </select>
+                    </div>
+
+                    <div class="pill-actions-dual">
+                        <button type="button" id="btn-aplicar-filtros" class="btn-black-pill">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <span>Aplicar filtros</span>
+                        </button>
+                        <button type="button" id="btn-limpiar-filtros" class="btn-ghost-pill">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                            <span>Restablecer</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= ESTADÍSTICAS ================= -->
+            <section id="estadisticas" class="view-panel" hidden>
+                <div class="editorial-hero-header">
+                    <div class="hero-text-block">
+                        <span class="editorial-kicker">Distribución analítica</span>
+                        <h2 class="editorial-headline">Estadísticas</h2>
+                    </div>
+                    <div class="period-toggle-strip">
+                        <label for="periodo-estadisticas" class="sr-only">Período de análisis</label>
+                        <select id="periodo-estadisticas" class="editorial-select-pill">
+                            <option value="semana">Semana</option>
+                            <option value="mes" selected>Mes</option>
+                            <option value="anio">Año</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- CARDS RESUMEN ESTADÍSTICO -->
+                <div class="cream-cards-grid">
+                    <div class="flat-cream-card">
+                        <div class="card-interior-pad">
+                            <div class="card-top-mono">
+                                <span class="card-mono-tag">TOTAL GASTOS</span>
+                                <span class="traffic-dot dot-red"></span>
+                            </div>
+                            <span class="card-sub-label">Egresos calculados</span>
+                            <p id="estadistica-gastos" class="card-numeric-amount">Q 0.00</p>
+                            <p id="cambio-gastos" class="stat-meta-tag">-- vs anterior</p>
+                        </div>
+                    </div>
+
+                    <div class="flat-cream-card">
+                        <div class="card-interior-pad">
+                            <div class="card-top-mono">
+                                <span class="card-mono-tag">TOTAL INGRESOS</span>
+                                <span class="traffic-dot dot-green"></span>
+                            </div>
+                            <span class="card-sub-label">Ingresos percibidos</span>
+                            <p id="estadistica-ingresos" class="card-numeric-amount">Q 0.00</p>
+                            <p id="cambio-ingresos" class="stat-meta-tag">-- vs anterior</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CATEGORÍA CON MAYOR GASTO -->
+                <div id="categoria-principal" class="editorial-featured-space"></div>
+
+                <!-- DESGLOSE CON BARRAS REFINADAS -->
+                <div class="editorial-section-block">
+                    <div class="block-header-line">
+                        <div>
+                            <h3 class="block-headline">Desglose de gastos por categoría</h3>
+                            <p class="block-subcopy">Porcentaje acumulado de gasto en el período</p>
+                        </div>
+                    </div>
+
+                    <div id="desglose-categorias" class="editorial-breakdown-list"></div>
+                </div>
+            </section>
+
+            <!-- ================= PERFIL Y AJUSTES ================= -->
+            <section id="perfil" class="view-panel" hidden>
+                <div class="editorial-hero-header">
+                    <div class="hero-text-block">
+                        <span class="editorial-kicker">Configuración del sistema</span>
+                        <h2 class="editorial-headline">Ajustes & Privacidad</h2>
+                    </div>
+                </div>
+
+                <div class="editorial-profile-grid">
+                    <!-- FICHA DE USUARIO -->
+                    <div class="flat-cream-card profile-user-tile">
+                        <div class="user-monogram-circle">
+                            <span>ᗡ</span>
+                        </div>
+                        <h3 id="perfil-nombre" class="profile-name">Bóveda Personal</h3>
+                        <p class="profile-plan-text">Almacenamiento Local Autónomo · 0 Rastreo externo</p>
+                        
+                        <div class="profile-badges-row">
+                            <span class="editorial-tag-pill active-pill">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                                <span>Bóveda Activa</span>
+                            </span>
+                            <span class="editorial-tag-pill">
+                                <span>v2.0 Clean</span>
+                            </span>
+                        </div>
+
+                        <div class="profile-meta-stats">
+                            <div class="profile-stat-item">
+                                <span class="profile-stat-num">GTQ</span>
+                                <span class="profile-stat-lbl">Moneda</span>
+                            </div>
+                            <div class="profile-stat-divider"></div>
+                            <div class="profile-stat-item">
+                                <span class="profile-stat-num">Local</span>
+                                <span class="profile-stat-lbl">Storage</span>
+                            </div>
+                            <div class="profile-stat-divider"></div>
+                            <div class="profile-stat-item">
+                                <span class="profile-stat-num">Offline</span>
+                                <span class="profile-stat-lbl">Sincronía</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ACCIONES DE GESTIÓN CON ICONOS SVG -->
+                    <div class="profile-menu-stack">
+                        <!-- Categorías -->
+                        <div class="flat-cream-card menu-item-card" data-pantalla="categorias">
+                            <div class="menu-item-left">
+                                <div class="menu-icon-wrap lime">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                </div>
+                                <div class="menu-item-text">
+                                    <span class="menu-title">Gestionar categorías</span>
+                                    <span class="menu-desc">Crea, edita o elimina categorías personalizadas con iconos visuales</span>
+                                </div>
+                            </div>
+                            <span class="arrow-glyph">→</span>
+                        </div>
+
+                        <!-- Moneda y Región -->
+                        <div class="flat-cream-card menu-item-card static-item">
+                            <div class="menu-item-left">
+                                <div class="menu-icon-wrap cyan">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path><path d="M12 18V6"></path></svg>
+                                </div>
+                                <div class="menu-item-text">
+                                    <span class="menu-title">Moneda contable</span>
+                                    <span class="menu-desc">Formato predeterminado de moneda de curso</span>
+                                </div>
+                            </div>
+                            <span class="nav-pill-badge">GTQ (Q)</span>
+                        </div>
+
+                        <!-- Exportar CSV -->
+                        <div id="btn-exportar-csv" class="flat-cream-card menu-item-card">
+                            <div class="menu-item-left">
+                                <div class="menu-icon-wrap purple">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                </div>
+                                <div class="menu-item-text">
+                                    <span class="menu-title">Exportar movimientos (CSV)</span>
+                                    <span class="menu-desc">Descarga una copia completa compatible con Excel y Google Sheets</span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-ghost-pill small-pill">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                <span>Descargar</span>
+                            </button>
+                        </div>
+
+                        <!-- Restablecer datos -->
+                        <div id="btn-borrar-todo" class="flat-cream-card menu-item-card danger-card">
+                            <div class="menu-item-left">
+                                <div class="menu-icon-wrap red">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+                                </div>
+                                <div class="menu-item-text">
+                                    <span class="menu-title">Restablecer datos</span>
+                                    <span class="menu-desc">Reinicia los movimientos a los registros de muestra originales</span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-ghost-pill danger-pill small-pill">
+                                <span>Reiniciar</span>
+                            </button>
+                        </div>
+
+                        <!-- SUTILEZA FIREBASE STATUS & AUTH -->
+                        <div class="terminal-note-box">
+                            <div class="terminal-traffic-dots">
+                                <span class="traffic-dot dot-green"></span>
+                                <span class="traffic-dot dot-yellow"></span>
+                                <span class="traffic-dot dot-red"></span>
+                                <span class="terminal-tag-text">cloud-sync.status</span>
+                            </div>
+                            <p class="terminal-body-code" id="sync-status-text">
+                                // Sincronización en la nube (Firebase Firestore)<br>
+                                const provider = "Firebase Auth &amp; Firestore";<br>
+                                const status = "Desconectado (Inicia sesión para sincronizar)";
+                            </p>
+                            <div style="margin-top: 14px; display: flex; gap: 8px;">
+                                <button type="button" id="btn-perfil-auth" class="btn-ghost-pill small-pill">
+                                    <span>Iniciar Sesión / Registro</span>
+                                </button>
+                                <button type="button" id="btn-perfil-logout" class="btn-ghost-pill danger-pill small-pill" style="display:none;">
+                                    <span>Cerrar Sesión</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= GESTIÓN DE CATEGORÍAS ================= -->
+            <section id="categorias" class="view-panel" hidden>
+                <div class="editorial-hero-header">
+                    <div class="hero-text-block">
+                        <span class="editorial-kicker">Catálogo de conceptos</span>
+                        <h2 class="editorial-headline">Mis categorías</h2>
+                    </div>
+                    <button type="button" class="btn-ghost-pill" data-pantalla="perfil">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                        <span>Volver a ajustes</span>
+                    </button>
+                </div>
+
+                <div class="flat-cream-card form-container-card">
+                    <h3 class="card-interior-title">Crear nueva categoría</h3>
+                    <form id="form-categoria" class="inline-category-create-form">
+                        <div class="editorial-form-group flex-wide">
+                            <label for="nombre-categoria" class="editorial-field-label">Nombre de categoría</label>
+                            <input type="text" id="nombre-categoria" name="nombre" class="editorial-input" maxlength="30" placeholder="Ej. Mascotas, Libros, Gimnasio..." required>
+                        </div>
+                        <div class="editorial-form-group">
+                            <label for="tipo-categoria" class="editorial-field-label">Aplica para</label>
+                            <select id="tipo-categoria" name="tipo" class="editorial-input select-careted" required>
+                                <option value="gasto">Gasto</option>
+                                <option value="ingreso">Ingreso</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-black-pill submit-inline-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <span>Crear</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="editorial-section-block">
+                    <div class="block-header-line">
+                        <div>
+                            <h3 class="block-headline">Categorías creadas por el usuario</h3>
+                            <p class="block-subcopy">Personaliza o elimina conceptos a tu medida</p>
+                        </div>
+                    </div>
+                    <div id="lista-categorias" class="editorial-custom-cats-stack"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- MODAL CATEGORÍA RÁPIDA -->
+    <div id="modal-categoria" class="editorial-modal-backdrop" hidden>
+        <div class="editorial-modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-cat-title">
+            <div class="modal-top-row">
+                <div class="modal-header-icon-title">
+                    <div class="cat-card-icon sm">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><line x1="12" y1="11" x2="12" y2="17"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>
+                    </div>
+                    <h3 id="modal-cat-title" class="modal-heading">Nueva categoría</h3>
+                </div>
+                <button type="button" id="btn-cerrar-modal-x" class="btn-close-glyph" aria-label="Cerrar modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <p class="modal-description">Añade una categoría al catálogo para seleccionarla en tu movimiento actual.</p>
+            <div class="editorial-form-group">
+                <label for="nombre-categoria-temporal" class="editorial-field-label">Nombre de categoría</label>
+                <input type="text" id="nombre-categoria-temporal" class="editorial-input" maxlength="25" placeholder="Ej. Café, Mascotas, Gimnasio...">
+                <p id="error-categoria-temporal" class="error-inline-feedback" role="status"></p>
+            </div>
+            <div class="pill-actions-dual">
+                <button type="button" id="btn-guardar-categoria-temporal" class="btn-black-pill">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Guardar y elegir</span>
+                </button>
+                <button type="button" id="btn-cerrar-modal-categoria" class="btn-ghost-pill">
+                    <span>Cancelar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE AUTENTICACIÓN FIREBASE -->
+    <div id="modal-auth" class="editorial-modal-backdrop" hidden>
+        <div class="editorial-modal-box" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+            <div class="modal-top-row">
+                <div class="modal-header-icon-title">
+                    <span class="badge-sub-code">ACCESO SEGURO</span>
+                    <h3 id="auth-modal-title" class="title-serif-modal">Iniciar Sesión</h3>
+                    <p id="auth-modal-desc" class="modal-caption-text">Sincroniza tus finanzas en la nube y accede desde cualquier dispositivo.</p>
+                </div>
+            </div>
+
+            <div class="field-container-editorial">
+                <!-- Botón Google -->
+                <button type="button" id="btn-auth-google" class="btn-ghost-pill" style="width: 100%; justify-content: center; padding: 12px; margin-bottom: 16px; border-color: rgba(255,255,255,0.15);">
+                    <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.8 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.4 9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5.1 3.7-8.8z"/><path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3 0-.8.1-1.6.4-2.3L1.9 7.3C.7 9.7 0 12.3 0 15.2c0 2.8.7 5.5 1.9 7.8l3.7-2.9c-.2-.7-.4-1.5-.4-2.3z"/><path fill="#34A853" d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2-6.4-4.8L1.9 17C3.7 20.7 7.5 23.5 12 23.5z"/></svg>
+                    <span style="font-weight: 500;">Continuar con Google</span>
+                </button>
+
+                <div style="display: flex; align-items: center; text-align: center; margin: 12px 0 18px 0; color: rgba(255,255,255,0.3); font-size: 0.75rem; letter-spacing: 0.05em;">
+                    <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.08);"></div>
+                    <span style="padding: 0 10px; font-family: var(--font-mono, monospace);">O CON CORREO</span>
+                    <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.08);"></div>
+                </div>
+
+                <form id="form-auth" novalidate>
+                    <div style="margin-bottom: 12px;">
+                        <label for="auth-email" class="editorial-field-label">Correo Electrónico</label>
+                        <input type="email" id="auth-email" class="editorial-input" placeholder="tu@correo.com" autocomplete="email" required>
+                    </div>
+
+                    <div style="margin-bottom: 12px;">
+                        <label for="auth-password" class="editorial-field-label">Contraseña</label>
+                        <input type="password" id="auth-password" class="editorial-input" placeholder="Mínimo 6 caracteres" autocomplete="current-password" required>
+                    </div>
+
+                    <p id="error-auth" class="error-inline-feedback" role="status" style="margin-bottom: 12px;"></p>
+
+                    <div class="pill-actions-dual" style="margin-top: 16px;">
+                        <button type="submit" id="btn-submit-auth" class="btn-black-pill">
+                            <span>Ingresar</span>
+                        </button>
+                        <button type="button" id="btn-cerrar-modal-auth" class="btn-ghost-pill">
+                            <span>Cancelar</span>
+                        </button>
+                    </div>
+                </form>
+
+                <div style="margin-top: 16px; text-align: center;">
+                    <button type="button" id="btn-toggle-auth-mode" class="nav-ghost-link" style="font-size: 0.8rem; text-decoration: underline; opacity: 0.8;">
+                        ¿No tienes cuenta? Regístrate aquí
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION (PILL DOCK EN MÓVIL) -->
+    <nav class="mobile-pill-dock" aria-label="Navegación móvil">
+        <button type="button" data-pantalla="dashboard" class="mobile-tab-btn activo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Inicio</span>
+        </button>
+        <button type="button" data-pantalla="historial" class="mobile-tab-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Historial</span>
+        </button>
+        <button type="button" id="btn-agregar-movimiento" class="mobile-center-pill" aria-label="Registrar movimiento">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button type="button" data-pantalla="estadisticas" class="mobile-tab-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Estadísticas</span>
+        </button>
+        <button type="button" data-pantalla="perfil" class="mobile-tab-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Ajustes</span>
+        </button>
+    </nav>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
