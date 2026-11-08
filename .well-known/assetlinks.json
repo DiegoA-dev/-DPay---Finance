@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "DPay.com",
+    "sha256_cert_fingerprints": ["2A:36:78:03:7E:B1:B7:6B:3B:CD:DF:5D:F7:A6:51:0F:7D:2F:A0:46:80:F4:7B:83:76:6A:27:64:AC:77:02:DF"]
+  }
+}]
