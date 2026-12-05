@@ -7,6 +7,15 @@
   "background_color": "#0F1318",
   "theme_color": "#0F1318",
   "orientation": "portrait",
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "notif",
+      "url": "url"
+    }
+  },
   "icons": [
     {
       "src": "icons/icon-192.png",

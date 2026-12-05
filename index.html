@@ -121,6 +121,20 @@
                     </div>
                 </div>
 
+                <!-- BANDEJA DE MOVIMIENTOS DETECTADOS (NOTIFICACIONES) -->
+                <div id="bloque-detectados" class="editorial-section-block" hidden>
+                    <div class="block-header-line">
+                        <div>
+                            <h3 class="block-headline">Pagos detectados <span id="badge-detectados-count" class="nav-pill-badge">0</span></h3>
+                            <p class="block-subcopy">Revisa, confirma o descarta transacciones recibidas desde notificaciones</p>
+                        </div>
+                        <button type="button" id="btn-abrir-detectar-dash" class="editorial-text-button">
+                            + Analizar texto
+                        </button>
+                    </div>
+                    <div id="lista-detectados" class="editorial-ledger-stack"></div>
+                </div>
+
                 <!-- SECCIÓN MOVIMIENTOS RECIENTES (TABLA EDITORIAL LIMPIA) -->
                 <div class="editorial-section-block">
                     <div class="block-header-line">
@@ -464,6 +478,20 @@
                             <span class="nav-pill-badge">GTQ (Q)</span>
                         </div>
 
+                        <!-- Detectar pago desde notificación -->
+                        <div id="btn-abrir-detectar-perfil" class="flat-cream-card menu-item-card">
+                            <div class="menu-item-left">
+                                <div class="menu-icon-wrap lime">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                                </div>
+                                <div class="menu-item-text">
+                                    <span class="menu-title">Detectar pago por notificación</span>
+                                    <span class="menu-desc">Analiza SMS o notificaciones bancarias y evita duplicados</span>
+                                </div>
+                            </div>
+                            <span class="arrow-glyph">→</span>
+                        </div>
+
                         <!-- Exportar CSV -->
                         <div id="btn-exportar-csv" class="flat-cream-card menu-item-card">
                             <div class="menu-item-left">
@@ -655,6 +683,42 @@
                         ¿No tienes cuenta? Regístrate aquí
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETECCIÓN AUTOMÁTICA DE PAGOS -->
+    <div id="modal-detectar" class="editorial-modal-backdrop" hidden>
+        <div class="editorial-modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-detectar-title">
+            <div class="modal-top-row">
+                <div class="modal-header-icon-title">
+                    <span class="badge-sub-code">SMART PARSER</span>
+                    <h3 id="modal-detectar-title" class="title-serif-modal">Detectar desde notificación</h3>
+                    <p class="modal-caption-text">Pega el texto de una notificación bancaria o SMS. También puedes compartirla directo desde Android a ᗡPay.</p>
+                </div>
+            </div>
+
+            <div class="field-container-editorial">
+                <label for="input-texto-notificacion" class="editorial-field-label">Texto de la notificación / SMS</label>
+                <textarea id="input-texto-notificacion" class="editorial-input" rows="3" placeholder="Ej. Compra aprobada por Q 145.50 en Starbucks con tarjeta de crédito..."></textarea>
+                <p id="error-detectar" class="error-inline-feedback" role="status" style="margin-top: 6px;"></p>
+
+                <div class="terminal-note-box" style="margin-top: 12px; padding: 10px 12px;">
+                    <p class="terminal-body-code" style="font-size: 0.72rem; line-height: 1.45;">
+                        // Automatización Android (MacroDroid / Tasker)<br>
+                        Abre URL al recibir notificación bancaria:<br>
+                        https://dpay-finance.web.app/?notif={notificacion}
+                    </p>
+                </div>
+            </div>
+
+            <div class="pill-actions-dual" style="margin-top: 16px;">
+                <button type="button" id="btn-procesar-notificacion" class="btn-black-pill">
+                    <span>Analizar y añadir a bandeja</span>
+                </button>
+                <button type="button" id="btn-cerrar-modal-detectar" class="btn-ghost-pill">
+                    <span>Cancelar</span>
+                </button>
             </div>
         </div>
     </div>

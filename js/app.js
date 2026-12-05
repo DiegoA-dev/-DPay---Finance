@@ -24,6 +24,9 @@ import {
 let usuarioActual = null;
 let desuscribirMovimientos = null;
 let desuscribirCategorias = null;
+let desuscribirDetectados = null;
+let movimientosDetectados = [];
+let notificacionPendienteURL = null;
 
 // --- ICONOS SVG PROFESIONALES (0 EMOJIS) ---
 const ICONOS_SVG = {
@@ -1348,11 +1351,43 @@ onAuthStateChanged(auth, (user) => {
       console.error("Error al escuchar categorías:", err);
     });
 
+    // Escuchar bandeja de movimientos detectados por notificación
+    if (desuscribirDetectados) {
+      desuscribirDetectados();
+      desuscribirDetectados = null;
+    }
+
+    const qDet = query(collection(db, `users/${user.uid}/detectados`), orderBy("fecha", "desc"));
+    desuscribirDetectados = onSnapshot(qDet, (snapshot) => {
+      movimientosDetectados = [];
+      snapshot.forEach((docSnap) => {
+        movimientosDetectados.push({
+          id: docSnap.id,
+          ...docSnap.data()
+        });
+      });
+      renderizarDetectados();
+    }, (err) => {
+      console.error("Error al escuchar detectados:", err);
+    });
+
+    if (notificacionPendienteURL) {
+      const txt = notificacionPendienteURL;
+      notificacionPendienteURL = null;
+      agregarMovimientoDetectado(txt);
+    }
+
   } else {
     if (desuscribirCategorias) {
       desuscribirCategorias();
       desuscribirCategorias = null;
     }
+    if (desuscribirDetectados) {
+      desuscribirDetectados();
+      desuscribirDetectados = null;
+    }
+    movimientosDetectados = [];
+    renderizarDetectados();
     // Limpiar categorías personalizadas al salir
     for (let i = categorias.length - 1; i >= 0; i--) {
       if (categorias[i].personalizada) categorias.splice(i, 1);
@@ -1381,3 +1416,270 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
+
+// ==========================================
+// DETECCIÓN AUTOMÁTICA DE PAGOS POR NOTIFICACIÓN
+// ==========================================
+const bloqueDetectados = document.getElementById("bloque-detectados");
+const listaDetectados = document.getElementById("lista-detectados");
+const badgeDetectadosCount = document.getElementById("badge-detectados-count");
+const modalDetectar = document.getElementById("modal-detectar");
+const inputTextoNotificacion = document.getElementById("input-texto-notificacion");
+const errorDetectar = document.getElementById("error-detectar");
+const btnProcesarNotificacion = document.getElementById("btn-procesar-notificacion");
+const btnCerrarModalDetectar = document.getElementById("btn-cerrar-modal-detectar");
+const btnAbrirDetectarDash = document.getElementById("btn-abrir-detectar-dash");
+const btnAbrirDetectarPerfil = document.getElementById("btn-abrir-detectar-perfil");
+
+function abrirModalDetectar() {
+  if (errorDetectar) errorDetectar.textContent = "";
+  if (modalDetectar) {
+    modalDetectar.hidden = false;
+    modalDetectar.removeAttribute("hidden");
+  }
+  if (inputTextoNotificacion) inputTextoNotificacion.focus();
+}
+
+function cerrarModalDetectar() {
+  if (modalDetectar) {
+    modalDetectar.hidden = true;
+    modalDetectar.setAttribute("hidden", "");
+  }
+  if (inputTextoNotificacion) inputTextoNotificacion.value = "";
+  if (errorDetectar) errorDetectar.textContent = "";
+}
+
+if (btnAbrirDetectarDash) btnAbrirDetectarDash.addEventListener("click", abrirModalDetectar);
+if (btnAbrirDetectarPerfil) btnAbrirDetectarPerfil.addEventListener("click", abrirModalDetectar);
+if (btnCerrarModalDetectar) btnCerrarModalDetectar.addEventListener("click", cerrarModalDetectar);
+
+function parsearNotificacionBancaria(texto) {
+  const limpio = (texto || "").trim();
+  const lower = normalizarClave(limpio);
+
+  // 1. Extraer monto (soporta Q 125.50, Q1,250.00, GTQ 50, $20.00, por 89.90)
+  const regexMonto = /(?:q|gtq|\$|usd|por|monto[:\s]*)\s*([\d,]+(?:\.\d{1,2})?)/i;
+  const matchMonto = limpio.match(regexMonto) || limpio.match(/([\d,]+\.\d{2})/);
+  if (!matchMonto) return null;
+
+  const cantidad = parseFloat(matchMonto[1].replace(/,/g, ""));
+  if (isNaN(cantidad) || cantidad <= 0) return null;
+
+  // 2. Determinar tipo (ingreso vs gasto)
+  const palabrasIngreso = ["deposito", "recibid", "abono", "nomina", "salario", "ingreso", "acredito"];
+  const tipo = palabrasIngreso.some((p) => lower.includes(p)) ? "ingreso" : "gasto";
+
+  // 3. Determinar método de pago
+  let metodoPago = "debito";
+  if (lower.includes("credito")) metodoPago = "credito";
+  else if (lower.includes("transferencia") || lower.includes("ach")) metodoPago = "transferencia";
+  else if (lower.includes("efectivo") || lower.includes("cajero") || lower.includes("retiro")) metodoPago = "efectivo";
+
+  // 4. Extraer comercio / descripción
+  let descripcion = "Movimiento detectado";
+  const matchComercio = limpio.match(/(?:\ben\b|\bcomercio\b|\bestablecimiento\b)\s+([A-Za-z0-9ÁÉÍÓÚáéíóúÑñ\s.&-]{2,35})/i);
+  if (matchComercio && matchComercio[1]) {
+    descripcion = matchComercio[1].split(/\b(?:con|el|por|tarjeta|fecha|el dia)\b/i)[0].trim();
+  } else {
+    descripcion = limpio.slice(0, 40).trim();
+  }
+
+  // 5. Sugerir categoría
+  let categoria = tipo === "ingreso" ? "Otros" : "Compras";
+  const mapaCategorias = [
+    { cat: "Comida", keys: ["restaurante", "cafe", "starbucks", "mcdonald", "burger", "pizza", "pedidosya", "ubereats", "comida", "almuerzo", "cena"] },
+    { cat: "Transporte", keys: ["uber", "indrive", "gasolinera", "shell", "texaco", "puma", "transporte", "peaje", "parqueo"] },
+    { cat: "Salud", keys: ["farmacia", "cruz verde", "galeno", "hospital", "clinica", "medico", "salud"] },
+    { cat: "Entretenimiento", keys: ["netflix", "spotify", "cine", "cinepolis", "steam", "playstation", "youtube"] },
+    { cat: "Hogar", keys: ["energia", "eegsa", "agua", "internet", "claro", "tigo", "alquiler", "ferreteria"] },
+    { cat: "Salario", keys: ["nomina", "salario", "sueldo", "planilla"] },
+    { cat: "Ventas", keys: ["venta", "cliente", "pago recibido"] },
+  ];
+
+  for (const regla of mapaCategorias) {
+    if (regla.keys.some((k) => lower.includes(k))) {
+      categoria = regla.cat;
+      break;
+    }
+  }
+
+  return {
+    id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `det-${Date.now()}`,
+    tipo,
+    cantidad,
+    categoria,
+    descripcion,
+    fecha: new Date().toISOString().split("T")[0],
+    metodoPago,
+    textoOriginal: limpio,
+  };
+}
+
+function esPosibleDuplicado(candidato) {
+  const mismoDiaYMonto = (item) =>
+    Number(item.cantidad) === Number(candidato.cantidad) &&
+    item.fecha === candidato.fecha &&
+    item.tipo === candidato.tipo;
+
+  return (
+    movimientos.some(mismoDiaYMonto) ||
+    movimientosDetectados.some((d) => d.id !== candidato.id && mismoDiaYMonto(d))
+  );
+}
+
+function agregarMovimientoDetectado(texto) {
+  const parsed = parsearNotificacionBancaria(texto);
+  if (!parsed) return false;
+
+  movimientosDetectados.unshift(parsed);
+  renderizarDetectados();
+
+  if (usuarioActual) {
+    setDoc(doc(db, `users/${usuarioActual.uid}/detectados`, parsed.id), parsed)
+      .catch((err) => console.error("Error al guardar detectado en Firestore:", err));
+  }
+  return true;
+}
+
+function confirmarDetectado(id) {
+  const det = movimientosDetectados.find((d) => d.id === id);
+  if (!det) return;
+
+  const nuevoMov = {
+    id: det.id,
+    tipo: det.tipo,
+    cantidad: Number(det.cantidad),
+    categoria: det.categoria,
+    descripcion: det.descripcion,
+    fecha: det.fecha,
+    metodoPago: det.metodoPago,
+  };
+
+  movimientos.unshift(nuevoMov);
+  movimientosDetectados = movimientosDetectados.filter((d) => d.id !== id);
+  actualizarDashboard();
+  renderizarDetectados();
+
+  if (usuarioActual) {
+    setDoc(doc(db, `users/${usuarioActual.uid}/movimientos`, nuevoMov.id), nuevoMov)
+      .catch((err) => console.error("Error al confirmar movimiento:", err));
+    deleteDoc(doc(db, `users/${usuarioActual.uid}/detectados`, id))
+      .catch((err) => console.error("Error al limpiar detectado:", err));
+  }
+}
+
+function editarDetectado(id) {
+  const det = movimientosDetectados.find((d) => d.id === id);
+  if (!det) return;
+
+  movimientoEditandoId = null;
+  pantallaAnterior = "dashboard";
+
+  formulario.elements["tipo"].value = det.tipo;
+  formulario.elements["monto"].value = det.cantidad;
+  actualizarCategorias(det.tipo, det.categoria);
+  formulario.elements["descripcion"].value = det.descripcion || "";
+  formulario.elements["fecha"].value = det.fecha;
+  formulario.elements["metodoPago"].value = det.metodoPago;
+
+  const btnSubmit = formulario.querySelector('button[type="submit"] span');
+  if (btnSubmit) btnSubmit.textContent = "Confirmar y guardar";
+
+  pantallas.forEach((p) => (p.hidden = true));
+  formularioMovimiento.hidden = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  descartarDetectado(id, true);
+}
+
+function descartarDetectado(id, silencioso = false) {
+  if (!silencioso && !confirm("¿Descartar esta notificación detectada?")) return;
+  movimientosDetectados = movimientosDetectados.filter((d) => d.id !== id);
+  renderizarDetectados();
+
+  if (usuarioActual) {
+    deleteDoc(doc(db, `users/${usuarioActual.uid}/detectados`, id))
+      .catch((err) => console.error("Error al descartar detectado:", err));
+  }
+}
+
+function renderizarDetectados() {
+  if (!bloqueDetectados || !listaDetectados) return;
+
+  if (movimientosDetectados.length === 0) {
+    bloqueDetectados.hidden = true;
+    listaDetectados.innerHTML = "";
+    return;
+  }
+
+  bloqueDetectados.hidden = false;
+  if (badgeDetectadosCount) badgeDetectadosCount.textContent = String(movimientosDetectados.length);
+  listaDetectados.innerHTML = "";
+
+  movimientosDetectados.forEach((det) => {
+    const duplicado = esPosibleDuplicado(det);
+    const card = document.createElement("div");
+    card.className = "detected-card-row";
+    card.innerHTML = `
+      <div class="detected-card-top">
+        <div class="ledger-left">
+          <div class="ledger-icon-box">${obtenerIconoCategoria(det.categoria)}</div>
+          <div class="ledger-meta">
+            <span class="ledger-title">${escapeHTML(det.descripcion)} ${duplicado ? '<span class="badge-duplicado">Posible duplicado</span>' : ""}</span>
+            <span class="ledger-sub">${escapeHTML(det.categoria)} · ${escapeHTML(NOMBRES_METODOS[det.metodoPago] || det.metodoPago)} · ${formatearFecha(det.fecha)}</span>
+          </div>
+        </div>
+        <span class="ledger-amount ${det.tipo === "ingreso" ? "pos" : "neg"}">
+          ${det.tipo === "ingreso" ? "+" : "-"}${formatearMoneda(det.cantidad)}
+        </span>
+      </div>
+      <div class="detected-raw-text" title="${escapeHTML(det.textoOriginal)}">${escapeHTML(det.textoOriginal)}</div>
+      <div class="detected-actions">
+        <button type="button" class="btn-black-pill small-pill btn-confirmar-det"><span>Confirmar</span></button>
+        <button type="button" class="btn-ghost-pill small-pill btn-editar-det"><span>Editar</span></button>
+        <button type="button" class="btn-ghost-pill danger-pill small-pill btn-descartar-det"><span>Descartar</span></button>
+      </div>
+    `;
+
+    card.querySelector(".btn-confirmar-det").addEventListener("click", () => confirmarDetectado(det.id));
+    card.querySelector(".btn-editar-det").addEventListener("click", () => editarDetectado(det.id));
+    card.querySelector(".btn-descartar-det").addEventListener("click", () => descartarDetectado(det.id));
+    listaDetectados.appendChild(card);
+  });
+}
+
+if (btnProcesarNotificacion) {
+  btnProcesarNotificacion.addEventListener("click", () => {
+    const texto = inputTextoNotificacion ? inputTextoNotificacion.value.trim() : "";
+    if (!texto) {
+      if (errorDetectar) errorDetectar.textContent = "Pega el texto de la notificación bancaria.";
+      return;
+    }
+
+    const ok = agregarMovimientoDetectado(texto);
+    if (!ok) {
+      if (errorDetectar) errorDetectar.textContent = "No se detectó un monto válido (ej. Q 125.00).";
+      return;
+    }
+
+    cerrarModalDetectar();
+    cambiarPantalla("dashboard");
+  });
+}
+
+// Capturar notificación entrante por URL (?notif=... o ?text=... desde Android Share / MacroDroid)
+(function capturarNotificacionURL() {
+  const params = new URLSearchParams(window.location.search);
+  const textoNotif = params.get("notif") || params.get("text");
+  if (!textoNotif) return;
+
+  // Limpiar query string para no re-procesar al recargar
+  window.history.replaceState({}, document.title, window.location.pathname);
+
+  if (usuarioActual) {
+    agregarMovimientoDetectado(textoNotif);
+  } else {
+    notificacionPendienteURL = textoNotif;
+    agregarMovimientoDetectado(textoNotif);
+  }
+})();
